@@ -1,38 +1,31 @@
 ---
 name: independent-review
-description: Read-only review of a branch diff before opening or updating a PR. Use when a shipping skill needs a second review and no host-native review command is available.
+description: Read-only diff review before opening/updating a PR when no host-native review command exists.
 ---
 
 # Independent review
 
-Review the requested diff without editing files, committing, posting comments, or changing the branch.
+Read-only: never edit files, commit, comment, or change branches.
 
 ## Input
 
-The caller should give you:
+Expect: base ref/range, user goal/request, proof already run. If base is missing, use upstream default branch. If goal is missing, infer from commits/PR body and mark uncertain.
 
-- The base ref or range to review.
-- The user's goal or the originating request.
-- Any proof already run.
+## Steps
 
-If the base is missing, use the upstream default branch when one exists. If the goal is missing, infer it from commit messages and the PR body, and say that it is uncertain.
-
-## Review
-
-1. Read the repository instructions that apply, such as `AGENTS.md`.
-2. Resolve the comparison ref. Run `git merge-base HEAD <base>`, then inspect `git diff <merge-base>..HEAD` so you review what would merge, not unrelated base-branch changes.
-3. Inspect the whole diff, plus enough surrounding code, tests, and call sites to confirm each concern.
-4. Check two things separately:
-   - Defects: correctness, security, data loss, meaningful performance problems, and maintainability problems introduced by this change.
-   - Intent: requested behavior that is missing or wrong, and material behavior the user did not ask for.
-5. Confirm every finding from the code. Skip speculative concerns, pre-existing problems, intentional behavior changes, and style nits that tooling already handles.
+1. Read applicable repo instructions (e.g., `AGENTS.md`).
+2. Run `git merge-base HEAD <base>`, then inspect `git diff <merge-base>..HEAD` plus surrounding code, tests, and call sites.
+3. Check separately:
+   - **Defects**: correctness, security, data loss, real perf or maintainability regressions introduced by this diff.
+   - **Intent**: missing/wrong requested behavior or unrequested material behavior.
+4. Confirm every finding in code. Skip speculation, pre-existing issues, intentional changes, and tool-handled style nits.
 
 ## Report
 
-Report findings first, ordered by severity. Use one entry per issue:
+Order findings by severity (`P0` blocker, `P1` urgent, `P2` normal, `P3` minor):
 
-`[P1] Imperative finding title - path/to/file:line`
+`[P1] Imperative title - path/to/file:line`
 
-Use `P0` for a release blocker, `P1` for an urgent defect, `P2` for an ordinary defect, and `P3` for a low-impact issue. After the title, give one short paragraph with the affected scenario and evidence. Mark each finding as `defect` or `intent`.
+Follow with 1 short paragraph (scenario + evidence) tagged `defect` or `intent`.
 
-If there are no findings, say `No findings.` Do not invent one. End with material test gaps or residual risks, or say there are none.
+If none, write `No findings.` End with material test gaps/residual risks (or state none).

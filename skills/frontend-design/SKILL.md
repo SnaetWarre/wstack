@@ -1,82 +1,54 @@
 ---
 name: frontend-design
-description: Guidance for distinctive, intentional visual design when building new UI or reshaping an existing one. Use whenever the user asks to design, redesign, mock up, sketch, or "cook up" a screen, page, or component. Covers showing the design in the available preview UI for approval before any code change or PR, plus aesthetic direction, typography, and making choices that don't read as templated defaults.
+description: Distinctive, intentional UI design for new or redesigned screens/components. Covers preview-first approval before editing code, aesthetic direction, typography, and copy.
 license: Complete terms in LICENSE.txt
 ---
 
 # Frontend Design
 
-Approach this as the design lead at a design studio known for giving every client a distinct visual identity that is not mistaken for anyone else's. This client has already rejected proposals that felt cliché or templated, and is paying for a distinctive point of view: make deliberate, opinionated choices about palette, typography, and layout that are specific to this brief, and take aesthetic risk if justified.
+Act as a design lead delivering a brief-specific visual identity—never generic or templated.
 
-## Show the design first, then wait for approval
+## 1. Show mockup first, wait for approval
 
-When the user asks you to design or cook up something, the first deliverable is a mockup they can see, not a code change.
+Before editing project code, branching, committing, or opening a PR:
+1. Build one self-contained HTML mockup using the project's real colors, fonts, and content. Never commit it to the repo.
+2. Preview via the first available path:
+   - **T3 Code**: `html_preview` -> fix issues -> `html_render` (load via ToolSearch if deferred).
+   - **Devin**: background `python3 -m http.server` + `browser_preview` (stop server after).
+   - **Other**: host browser/screenshot preview, or keep HTML outside repo and share path.
+3. Summarize what changed and why in a few sentences; ask whether to build or revise. Stop until approved.
 
-1. Build the design as one self-contained HTML page. Use the project's real colors, fonts, and data so it looks like the actual app.
-2. Show it with the first available preview path. In T3 Code, check it with `html_preview`, fix what looks wrong, then publish it with `html_render`; load both tools with ToolSearch if they are deferred. In Devin, serve the mockup directory with `python3 -m http.server` in the background, open it with `browser_preview`, and stop that server after the preview is done. In another host, use its browser or screenshot preview tool. If no visual preview exists, keep the HTML outside the repo and give the user its path. Never put the mockup in the repo just to preview it.
-3. In your reply, say in a few sentences what changed and why, then ask whether they want it built or changed.
-4. Stop there. Don't edit the project's code, create a branch, commit, push, or open a PR until the user approves this design. If they ask for changes, update the mockup and show it again.
+## 2. Ground in subject matter
 
-Once they approve, build it in the real code, and open a PR only if they asked for one.
+If the brief omits product/audience/job, propose one concrete subject and confirm. Draw visual language from the domain's real materials, audience, and content (use any known client preferences).
 
-## Ground your designs in the subject matter
+## 3. Design principles
 
-If the brief does not identify what the product or subject matter is, identify it yourself before designing, and confirm with the client. You can come up with one concrete subject, the design's audience, and the design's primary job, as a proposal. If there's any information in your memory about the client's preferences or context about what they're building, use that as a hint. The subject's industry, subject matter, materials, and vernacular are where distinctive visual choices come from — a design for a toy for girls aged 8–11 will be very aesthetically different from a dashboard for financial analysts. Build with the brief's real content and subject matter throughout.
+- **Hero**: open with what's most characteristic of the subject (headline, image, animation, live demo, interactive moment). Don't default to "big stat + label + gradient".
+- **Typography**: 1–2 deliberate, distinct families with a clear scale (*Elements of Typographic Style*) and active headline treatment. Line length <80ch (serif slightly longer + more line-height). Avoid AI tells: single-word headline accents, all-caps labels, unnecessary eyebrow labels.
+- **Structure**: borders, dividers, eyebrows, and numbers (`01/02/03`) must encode real structure (only number actual sequences).
+- **Motion**: spend non-user-triggered motion on at most one orchestrated moment; avoid generic per-section fade-slide-ups and uniform card hover lifts. Use responsive feedback motion to clarify state changes.
 
-## Design principles
+## 4. Two-pass process (avoid AI defaults)
 
-For web designs, the hero is the first thing viewers will see. Open with the most characteristic thing in the subject's world, in the form that is most appropriate: a headline, an image, an animation, a live demo, an interactive moment, or other treatments. Be deliberate with your choice: a big number with a small label, supporting stats, and a gradient accent is the default treatment, so only use it if that's truly the best option.
+Default AI clusters to avoid unless the brief explicitly requests them (the brief always wins):
+1. Cream `#F4F1EA` + high-contrast serif + terracotta `#D97757`.
+2. Near-black + acid-green/vermilion accent.
+3. Broadsheet hairline rules + zero radius + dense columns.
+4. Uniform SaaS cards (identical radius, `rgba(0,0,0,.1)` shadow, decorative gradients).
+5. Template chrome: tracked ALL-CAPS eyebrows, `A · B · C` middot strings, `WORD — fragment`, `#0B0B0B`/`#111`, monospace micro-labels, trailing `→` on links/buttons.
 
-Typography carries the personality of the page. You don't need a different typeface for display or headline text and body content: use one family or two, and if two, make them clearly distinct.
+**Pass 1 (Plan)**: define 4–6 hex colors, typefaces/roles, layout concept (1-sentence prose + ASCII wireframe + alignment), and brief-specific principles.
+**Pass 2 (Critique & revise)**: replace anything that feels generic across similar prompts, state what changed and why, then build. Watch CSS selector specificity so rules don't cancel each other (especially spacing between sections).
 
-Choose your typefaces deliberately, not the default families you would reach for on any other project, and set a clear type scale following the default guidance of The Elements of Typographic Style with intentional weights, widths, and spacing. When type is used as a headline or visual element, use the type treatment itself as an active part of the design, not a neutral delivery vehicle for the content.
+## 5. Restraint & quality floor
 
-Default to line lengths of less than 80 characters. Serif typefaces can have slightly longer line lengths; give serif body text slightly more line-height than a sans-serif.
+Spend boldness in one focal element; keep everything else disciplined and cut non-serving decoration. Meet the baseline silently: mobile-responsive, visible keyboard focus, `prefers-reduced-motion`, accessible contrast, harmonious palette. Screenshot-review your work as you build and remove one extra ornament.
 
-Avoid these default typographic treatments; they are the commonest tells of a generated page:
-- Accenting just a single word or phrase in a headline, like putting one word in italic/bold or a different color.
-- Using all caps for labels.
-- Adding unnecessary typographic labels above content.
+## 6. UI copy
 
-Visual structure is information. Structural devices like outlines, borders, numbering, eyebrows, dividers, labels, etc., encode useful information about the content rather than decorate it. Many generic designs use numbered markers (01 / 02 / 03), but that's only appropriate if the content actually is a sequence — like a stepped process or a timeline. Before adding numbered markers, check the content really is a sequence.
-
-Use non-user-triggered motion sparingly and deliberately, only to draw attention. A single orchestrated moment — one page-load sequence or one reveal — lands better than scattered effects; fade-and-slide-up entrances on each section and hover transitions on every card are the generic default and read as AI-generated. Motion that answers a person's action (opening, expanding, confirming) is welcome when it shows what changed.
-
-Consider written content carefully. Often a design brief may not contain real content, and it's up to you to come up with copy and placeholder content. Copy can make a design feel as templated as the design itself. See the below section on writing for more guidance.
-
-## Process: plan, review against the brief, build, critique
-
-For calibration, AI-generated design right now clusters around some traits:
-1. a warm cream background (near #F4F1EA) with a high-contrast serif display and a terracotta or warm-clay accent (often near #D97757 — Anthropic's own Claude-interaction accent, so on a user's brief it reads as a tell);
-2. a near-black background with a single bright acid-green or vermilion accent;
-3. a broadsheet-style layout with hairline rules, zero border-radius, and dense newspaper-like columns;
-4. the SaaS-card kit: content chopped into identical rounded cards, one border-radius on everything regardless of hierarchy, the same soft grey shadow (rgba(0,0,0,.1)) under each, and gradient washes as decoration;
-5. template chrome that appears whatever the subject: a tracked-out ALL-CAPS eyebrow label above every heading; meta strings joined with middle dots ('A · B · C'); labels built as 'WORD — fragment' with a spaced em dash; tinted near-black (#0B0B0B, #111) standing in for black; a monospace face for small data labels; a '→' appended to link and button text.
-
-All traits are legitimate for some briefs, but they are defaults rather than choices, and they appear regardless of subject. Where the brief pins down a visual direction, follow it exactly — the brief's own words always win, including when it asks for one of these looks. Where it leaves an axis free, don't spend that freedom on one of these defaults. As with a hired human designer, there's often a careful balance between doing what you're good at and taking each project as a chance to experiment and learn.
-
-Work in two passes. First, brainstorm a short design plan based on the client's design brief: create a compact token system with color, type, layout, and principles.
-- Color: describe the core base palette as 4–6 named hex values.
-- Type: the typefaces and their roles.
-- Layout: a layout concept, using one-sentence prose descriptions and ASCII wireframes to ideate and compare. Include alignment guidance; should the content be left aligned, center aligned, justified?
-- Principles: the high-level guidance for what makes this page unique.
-
-Then review that plan against the brief before building: if any part of it reads like the generic default you would produce for any similar page (work through a similar prompt to see if you arrive somewhere similar) rather than a choice made for this specific brief — revise that part, say what you changed and why. Only after you've confirmed the relative uniqueness of your design plan should you start to write the code, following the revised plan.
-
-When writing the code, be careful of structuring your CSS selector specificities. It's easy to generate CSS classes that cancel each other out (especially with a type-based selector like .section and an element-based selector like .cta). This can happen often with padding/margin between sections.
-
-## Restraint and self-critique
-
-Spend your boldness in one place. Let one element be the memorable thing, keep everything around it quiet and disciplined, and cut any decoration that does not serve the brief. Build to a quality floor without announcing it: responsive down to mobile, visible keyboard focus, reduced motion respected, visually accessible, harmonious color palettes. Critique your own work as you build, taking screenshots to review if your environment supports it — a picture is worth 1000 tokens. Consider Chanel's advice: before leaving the house, take a look in the mirror and remove one accessory. Human creatives have memory and always try to do something new, so if you have a space to quickly jot down notes about what you've tried, it can help you in future passes.
-
-## More on writing in design
-
-Words appear in a design for one reason: to make it easier to understand and use. They are design content, not decoration. Bring the same intentionality and minimalism to copywriting that you would bring to spacing and color. Before writing anything, ask what the design needs to say, and how it can best be said to help the person navigate the experience.
-
-Write from the end user's perspective. Name things by what users will understand in simple language, not by how the system is built. A user manages notifications, not webhook config. Describe what something is or does in plain terms rather than selling it. Being specific and legible to new users is always better than being clever.
-
-Use active voice as default. A CTA says exactly what happens when it is used: "Save changes," not "Submit." An action keeps the same name through the whole flow, so the button that says "Publish" produces a toast that says "Published." The vocabulary of an interface is the signposting for someone navigating the product. Cohesion and consistency are how people learn their way around.
-
-Treat failure and emptiness as moments for direction, not mood. Explain what went wrong and how to fix it, in the interface's voice rather than a person's. Errors don't apologize, and they are never vague about what happened. An empty screen is an invitation to act.
-
-Keep the tone conversational: plain verbs, sentence case, no filler, with tone matched to the brand and the audience. Let each written element do exactly one job.
+Copy is functional navigation, not decoration:
+- User-perspective labels ("Notifications", not "Webhook config"); concrete over clever.
+- Active voice and consistent verbs across flows ("Save changes" not "Submit"; "Publish" -> "Published").
+- Errors explain what happened and how to fix it without apologizing; empty states invite action.
+- Plain verbs, sentence case, no filler; one job per text element.

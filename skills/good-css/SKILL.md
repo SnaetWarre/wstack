@@ -1,50 +1,40 @@
 ---
 name: good-css
-description: Modern CSS techniques that replace breakpoint ladders, wrapper elements and scripts. Use whenever you write, edit or review styles in any form, including plain CSS, Tailwind classes, StyleX, CSS-in-JS and inline styles, and whenever you build or restyle a page or component, even if the user never mentions CSS.
+description: Modern CSS replacing breakpoint ladders, wrapper elements, and JS. Apply whenever writing, editing, or reviewing CSS, Tailwind, StyleX, CSS-in-JS, or UI styling.
 ---
 
 # Good CSS
 
-One declaration that adapts on its own beats a set of breakpoints, and a CSS feature beats a script. Use JavaScript only where it makes a result nicer that already works without it.
+Prefer self-adapting CSS declarations over breakpoints, and CSS features over JS (use JS only for progressive enhancement). Express each technique in the project's styling system (CSS, Tailwind utilities/arbitrary properties, StyleX)—never fall back to breakpoints when a shorthand is missing.
 
-Each technique is a set of properties and values, so it works in any authoring system. Class names in the examples are placeholders. Write the declarations in what the project already uses, whether that is a stylesheet, Tailwind utilities or StyleX objects. Where that system has no shorthand for a declaration, write it the long way, as a Tailwind arbitrary property or a rule in the project's CSS file. Do not swap the technique for a breakpoint.
+## Universal rules
 
-## In all CSS
+- Use logical properties (`inline`/`block`) over physical (`left`/`right`/`top`/`bottom`). In Tailwind: `mbs-`, `pe-`, `inset-bs-` (Tailwind <4.2: arbitrary properties like `[margin-block-start:theme(spacing.4)]`); never `mt-`/`pr-`/`top-`.
+- Colors in `oklch()` (`none` hue for neutrals); derive hover/tint/alpha via `color-mix(in oklch, ...)`.
+- Fluid screen-scaling sizes in one `clamp()` token.
+- Wrap every `:hover` in `@media (hover: hover) and (pointer: fine)`.
+- Focus via `:focus-visible` + `outline`; never `outline: none`.
+- Every pressable element gets `:active`.
+- Wrap movement/scale transitions in `@media (prefers-reduced-motion: no-preference)`; name properties (never `all`); never `ease-in`.
+- Use `overflow: clip` for clipping; reserve `overflow: hidden` for script-scrolled containers.
 
-These need no file.
+## References (read only matching rows before writing)
 
-- Write `inline` and `block` properties in place of left, right, top and bottom. Tailwind has them too, as in `mbs-`, `pe-` and `inset-bs-`, so never write `mt-`, `pr-` or `top-`. The block ones need Tailwind 4.2. Below it, write them as arbitrary properties, as in `[margin-block-start:theme(spacing.4)]`.
-- Write colors in `oklch()`, with `none` as the hue of a gray, white or black. Derive a hover, tint or transparent version with `color-mix(in oklch, …)`.
-- Put sizes that grow with the screen in one `clamp()` token.
-- Put every `:hover` rule inside `@media (hover: hover) and (pointer: fine)`.
-- Style focus with `:focus-visible` and `outline`. Never write `outline: none`.
-- Give everything pressable an `:active` state.
-- Put a transition that moves or scales something inside `@media (prefers-reduced-motion: no-preference)`. Name its properties, never `all`, and never use `ease-in`.
-- Cut off overflow with `overflow: clip`. Keep `hidden` for an element a script scrolls.
-
-## Read the entry before you write
-
-Each file holds entries with the CSS and its rules. The rules are the conditions the CSS needs to work, so keep all of them. Read only the files whose row matches what you are about to write. One component matches two or three, and a whole page matches most of them.
-
-| Read | Before you write |
+| File | Read before writing |
 | --- | --- |
-| `references/foundations.md` | a reset or base stylesheet, a set of color tokens, dark mode, a type or spacing scale |
-| `references/layout.md` | a page container or wrapper, a grid of cards, cards whose parts line up, a sidebar, a component placed in slots of different widths, overlapping layers, centered content that can overflow |
-| `references/spacing-and-shape.md` | spacing between sections, elements stacked one above another, one item pushed to the far end of a row or column, nested rounded corners |
-| `references/text-and-media.md` | text or images that come from a user or a CMS, such as names, titles, excerpts, thumbnails, avatars and embeds, an icon next to a label, a label that looks off-center, numbers in a column |
-| `references/interaction.md` | the focus, hover and press states of a button, link, input or card, a small tap target, a clickable card, form validation, a textarea, a parent styled by what it contains, page scroll locked behind a modal |
-| `references/motion.md` | easing and duration tokens, one state change that drives several values, a shadow that changes on hover, a transition between pages, the indicator under an active tab |
-| `references/show-and-hide.md` | a dialog, popover, dropdown menu or accordion |
-| `references/scroll-and-viewport.md` | a carousel, a row that may overflow, a modal body, chat list or drawer that scrolls between a header and a footer, in-page links under a sticky header, an app shell on desktop or on a phone |
+| `references/foundations.md` | reset/base CSS, color tokens, dark mode, type/spacing scale |
+| `references/layout.md` | page container, card grid, subgrid alignment, sidebar, container queries, overlapping layers, centered overflow |
+| `references/spacing-and-shape.md` | section spacing, stacks, auto-margin push, nested radii |
+| `references/text-and-media.md` | dynamic/CMS text or images, icon+label alignment, optical centering, tabular numbers |
+| `references/interaction.md` | focus/hover/active states, small tap targets, clickable cards, form validation, auto-growing textarea, `:has()`, scroll lock |
+| `references/motion.md` | easing/duration tokens, state-driven custom properties, hover shadows, view transitions, active tab indicator |
+| `references/show-and-hide.md` | dialog, popover, dropdown menu, accordion |
+| `references/scroll-and-viewport.md` | carousel, horizontal overflow, scroll shadows, sticky header anchors, desktop/mobile app shell |
 
-## Left out on purpose
+## Avoid (see `references/foundations.md`)
 
-Never add `text-box` trim on `*`, `text-rendering: optimizeLegibility`, or a reset that puts `display: contents` or one shared grid cell on every element. `references/foundations.md` has the reasons.
+Never use `text-box` trim on `*`, `text-rendering: optimizeLegibility`, or resets setting `display: contents` / shared grid cell on `*`.
 
-## Browser support
+## Browser support & motion
 
-Most entries end with a `Support:` line. This skill sets no browser floor. Weigh the line against the browsers the project targets, and tell the user when something you used is missing from one of them.
-
-## Motion
-
-Whether something should animate, the design or review of motion, springs, gestures and drag, and checks on a real phone belong to Emil Kowalski's skills `animate`, `review-animations`, `improve-animations`, `find-animation-opportunities` and `mobile-native`. When they are installed, use them for those jobs, and where one disagrees with a value here, use its value. When they are not, use the entries as written and add no motion beyond what an entry or the task calls for.
+Check each entry's `Support:` line against project targets and flag gaps to the user. If Emil Kowalski's motion skills (`animate`, `review-animations`, `improve-animations`, `find-animation-opportunities`, `mobile-native`) are installed, defer motion decisions/values to them; otherwise follow entries as written without adding extra motion.
