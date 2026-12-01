@@ -1,6 +1,6 @@
 ---
 name: how
-description: "Use for \"how does X work\", code walkthroughs before changing something, and placement / ownership / layering questions (\"where should this live\", \"which package owns this\", \"is this the right layer\"). Explains subsystem architecture, runtime flow, onboarding mental models. Use why for motivation."
+description: Explain how code works, walkthroughs before edits, and placement/ownership/layering questions. Use `why` for motivation.
 disable-model-invocation: true
 triggers:
   - user
@@ -8,47 +8,29 @@ triggers:
 
 # How
 
-Explore the codebase to answer "how does X work?" questions. Produce architectural explanations at the level of a senior engineer onboarding onto a subsystem, enough to build a working mental model, not so much that it reads like annotated source code.
+Answer "how does X work?" at a senior-engineer onboarding level: enough for a working mental model, not line-by-line annotated source.
 
-Spawn subagents with the harness's own subagent tool: the Agent tool in Claude Code, a spawned subagent in Codex. Use the parent's model unless the user names another one. Explorers and the explainer only read. Tell them not to edit files, run builds, or start servers.
+Spawn read-only subagents with the host's subagent tool (parent model unless user specifies). Explorers and explainer never edit files, run builds, or start servers.
 
-## Step 1. Assess Complexity
+## 1. Assess complexity
 
-If the scope is ambiguous, state your interpretation and explore. The user can redirect.
+If scope is ambiguous, state your interpretation and proceed.
+- **Simple** (single module, small utility, narrow function): skip explorers -> Step 2b.
+- **Complex** (multi-file/service subsystem, cross-cutting feature, architectural overview): parallel explorers -> Step 2a.
+When in doubt, take Simple.
 
-- **Simple** (a single module, a small utility, a narrow question such as "how does function X work"): no explorers. One explainer explores and explains in a single pass. Go to Step 2b.
-- **Complex** (a subsystem spanning multiple files or services, a cross-cutting feature, a full architectural overview): spawn parallel explorers first, then hand off to the explainer. Go to Step 2a.
+## 2a. Explore (complex)
 
-When in doubt, take the simple path.
+Split into 2–4 distinct exploration angles and spawn all read-only subagents in one message, each using `references/explorer-prompt.md` with its angle filled in. Then Step 3.
 
-## Step 2a. Explore (complex questions only)
+## 2b. Direct explain (simple)
 
-Decompose the question into 2 to 4 exploration angles, each a distinct slice of the subsystem. Spawn all explorers in a single message:
+Spawn one read-only subagent using `references/explainer-prompt.md` (without explorer findings). Then Step 4.
 
-- A general-purpose subagent, read-only.
+## 3. Synthesize (complex)
 
-Each explorer gets the prompt in `references/explorer-prompt.md` with its angle filled in. Then go to Step 3.
+After all explorers finish, spawn one read-only subagent using `references/explainer-prompt.md` with all explorer findings.
 
-## Step 2b. Direct Explain (simple questions)
+## 4. Present
 
-Spawn one subagent that explores and explains in one pass:
-
-- A general-purpose subagent, read-only.
-
-Build its prompt from `references/explainer-prompt.md` without the explorer-findings section. Go to Step 4.
-
-## Step 3. Synthesize (complex questions only)
-
-Once all explorers have returned, spawn one subagent to synthesize their findings into one explanation:
-
-- A general-purpose subagent, read-only.
-
-Build its prompt from `references/explainer-prompt.md` with every explorer's findings filled in.
-
-## Step 4. Present
-
-Present the explainer's output to the user. Light edits for clarity or context from the conversation are fine. Do not substantially rewrite it.
-
-## Output Format
-
-The explanation uses the sections defined in `references/explainer-prompt.md`, dropping any that do not apply: Overview, Key Concepts, How It Works, Where Things Live, Gotchas.
+Present the explainer's output (light clarity/context edits only; do not rewrite). Sections from `references/explainer-prompt.md` (drop unused): Overview, Key Concepts, How It Works, Where Things Live, Gotchas.
