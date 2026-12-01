@@ -49,7 +49,7 @@ Use `gh pr create`/`gh pr edit` (or native GitHub tool) with `--body-file` and `
 
 Wait without polling loops:
 - **T3 Code**: call `watch_pull_request` and end turn; on wake, verify required checks and `gh pr view <n> --json mergeStateStatus`. Call `unwatch_pull_request` before stopping for any non-merge reason.
-- **Other hosts**: run `<this-skill-dir>/scripts/pr-wait` (`--until ready` for Greptile/Macroscope repos, else `--until green`) via host monitor/background runner. Restart after push, exit 1, or resume. For repos without CI, rely on local proof and merge-state checks.
+- **Other hosts**: run `<this-skill-dir>/scripts/pr-wait` (`--until ready` for Greptile/Macroscope repos, else `--until green`) via host monitor/background runner. On exit 1, handle the reported blocker (failing checks, conflicts, or review threads) before restarting; also restart after pushing or resuming. For repos without CI, rely on local proof and merge-state checks.
 - Know late-arriving required checks before calling CI green. If a wake needs no action, end turn silently (never say "still waiting").
 
 On check failure, read `gh run view --log-failed`, distinguish code failures from infra flakes, fix in-scope issues, push, and re-wait. Act only on checks/comments newer than the latest push. Verify every human/bot review comment against code; fix real findings and reply to the rest using `leaving-pr-comments`.
