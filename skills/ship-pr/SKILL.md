@@ -36,9 +36,11 @@ In both modes:
 
 ## Evidence when the change needs it
 
-Keep capture files and raw measurements in one unique temporary directory outside the checkout, for example `mktemp -d "${TMPDIR:-/tmp}/ship-pr.XXXXXX"`. Use those files to upload screenshots as PR attachments and put the measured results in the PR body. Keep the temporary files until the PR content is verified, then remove only that temporary directory. Do not add an evidence directory, screenshots, benchmark logs, or report files to the repository just for the PR. Do not invent a benchmark or require screenshots for changes they cannot clarify.
+Keep capture files and raw measurements in one unique temporary directory outside the checkout, for example `mktemp -d "${TMPDIR:-/tmp}/ship-pr.XXXXXX"`. Use those files to upload screenshots or GIFs as PR attachments and put the measured results in the PR body. Keep the temporary files until the PR content is verified, then remove only that temporary directory. Do not add an evidence directory, screenshots, GIFs, benchmark logs, or report files to the repository just for the PR. Do not invent a benchmark or require screenshots for changes they cannot clarify.
 
 For a material UI change, capture matching base and head states: same route, data, viewport, scroll position, and relevant interaction. Include the changed surfaces and a narrow viewport when responsive behavior changed. Avoid stealing focus during GUI capture. Put before and after images together in the PR body, state the scenario, and verify they render for reviewers. If direct attachment is unavailable, explain that limitation in the PR instead of committing screenshots as a workaround.
+
+When motion, timing, stream behavior, or recovery over time is the point and a still screenshot cannot prove it, record a short clip and convert it to a GIF (for example with `ffmpeg`) instead of attaching a raw video. Keep each GIF short, focused on the changed area, and small enough to render inline on GitHub, with matching before and after clips when possible.
 
 Mark what changed, so the reader does not have to compare two screenshots pixel by pixel. Draw a numbered red ring around each changed part, on base and head alike: the new or moved control, the fixed text, the spot where something wrong used to appear. In a Playwright capture, add the rings as a top-layer popover over each element's `boundingBox()`, screenshot, then remove them. Two or three rings at most. Open each marked image and check the rings sit on the change. Under the table, write one short line per number.
 
@@ -48,7 +50,7 @@ For a performance claim, measure base and head on the same machine with the same
 
 Use the repo template when present. Write the title, body, commit messages, and your final report with the `unslop` skill. Open the description with the problem the way the user met it, in one or two sentences, then the approach; never lead with a list of changed files or functions. Then the visible result, validation, and material risks or follow-ups. Use a small diagram only when it makes a non-obvious flow easier to review. Put measurements and evidence directly in the PR and keep claims tied to what was actually verified.
 
-Create or update the PR with `gh` or the available native GitHub action. On GitHub, use `gh pr create` or `gh pr edit` with `--body-file` and repeated `--attach` flags for temporary screenshots. Put local image references such as `![Before](./before.png)` in the body file so `gh` replaces them with uploaded asset URLs in place. If an attachment command partly fails, inspect the PR before retrying to avoid duplicate uploads. Open a real PR, not a draft, so review bots run. Open the resulting PR and check its title, body, base/head, and image links.
+Create or update the PR with `gh` or the available native GitHub action. On GitHub, use `gh pr create` or `gh pr edit` with `--body-file` and repeated `--attach` flags for temporary screenshots and GIFs. Put local image references such as `![Before](./before.png)` or `![After](./after.gif)` in the body file so `gh` replaces them with uploaded asset URLs in place. If an attachment command partly fails, inspect the PR before retrying to avoid duplicate uploads. Open a real PR, not a draft, so review bots run. Open the resulting PR and check its title, body, base/head, and image links.
 
 ## CI and reviews
 
