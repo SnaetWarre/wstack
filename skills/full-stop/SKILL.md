@@ -14,7 +14,8 @@ Follow `full-send` in `full-stop` mode, with these overrides:
 ## Report
 
 Lead with:
-- **Ready to merge.** (all merge checks pass; waiting on user), or
-- **Blocked.** (blocker, what you tried, what is needed).
+- **Ready to merge.** Every merge check passes and the PR waits for the user.
+- **Blocked.** Say what stops it, what you tried, and what is needed.
 
-Include PR link, final commit, proof run, review findings + disposition, decisions made, and state plainly that the PR is open and unmerged.
+Then the PR link (and the ClickUp ticket link when there is one, with whether you posted the PR there), the final commit, how you proved the change, review findings and what you did with them, and each decision you made. Say plainly that the PR is still open and unmerged.
+

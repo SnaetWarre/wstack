@@ -41,9 +41,21 @@ Store captures/measurements in one temp dir outside the checkout (`mktemp -d "${
 
 ## Open / update PR
 
-Use repo template if present; apply `unslop` to title, body, commits, and report. Lead with the user-facing problem (1–2 sentences) and approach (never a file list), then visible result, validation, evidence, and risks/follow-ups. Add a small diagram only for non-obvious flows.
+Use the repo template when present. Write the title, body, commit messages, and your final report with the `unslop` skill. Open the description with the problem the way the user met it, in one or two sentences, then the approach; never lead with a list of changed files or functions. Then the visible result, validation, and material risks or follow-ups. Use a small diagram only when it makes a non-obvious flow easier to review. Put measurements and evidence directly in the PR and keep claims tied to what was actually verified.
 
-Use `gh pr create`/`gh pr edit` (or native GitHub tool) with `--body-file` and `--attach` for temp screenshots/GIFs referenced as `![Before](./before.png)` / `![After](./after.gif)`. Inspect before retrying partial attachment failures to avoid duplicates. Open a real PR (not draft) so review bots run; verify title, body, base/head, and image links.
+### ClickUp ticket
+
+When the work comes from a ClickUp ticket (the user gave a ClickUp task link or ID), link the two both ways:
+
+- Put the ticket link on the first line of the PR body: `ClickUp: <ticket URL>`.
+- After the PR exists, read the ticket's comments (`clickup_get_task_comments`, plus threaded replies where `reply_count > 0`) and its linked PRs (`clickup_get_task` with `include: ["git_links"]`). If the PR URL appears in none of them, post a comment on the ticket (`clickup_create_comment`) with the bare PR URL and one line on what it covers. Don't post it twice.
+- If the ticket names a different repo from the current checkout, work in that repo.
+- If the ClickUp tools are missing or fail, say so in the report and leave the ticket link in the PR anyway.
+
+Create or update the PR with `gh` or the available native GitHub action. On GitHub, use `gh pr create` or `gh pr edit` with `--body-file` and repeated `--attach` flags for temporary screenshots. Put local image references such as `![Before](./before.png)` in the body file so `gh` replaces them with uploaded asset URLs in place. If an attachment command partly fails, inspect the PR before retrying to avoid duplicate uploads. Open a real PR, not a draft, so review bots run. Open the resulting PR and check its title, body, base/head, and image links.
+
+
+
 
 ## CI and reviews
 

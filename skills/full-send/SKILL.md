@@ -22,4 +22,4 @@ Does **not** cover actions outside the repo (prod, deploy, release, deleting dat
 
 ## Report
 
-PR link, observed merge commit on base, proof run, review findings + disposition, and decisions made.
+The PR link (and the ClickUp ticket link when there is one, with whether you posted the PR there), the merge commit you saw on the base branch, how you proved the change, review findings and what you did with them, and each decision you made on the user's behalf.
