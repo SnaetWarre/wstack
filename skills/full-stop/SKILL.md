@@ -18,4 +18,4 @@ Start with one of these:
 - **Ready to merge.** Every merge check passes and the PR waits for the user.
 - **Blocked.** Say what stops it, what you tried, and what is needed.
 
-Then the PR link, the final commit, how you proved the change, review findings and what you did with them, and each decision you made. Say plainly that the PR is still open and unmerged.
+Then the PR link (and the ClickUp ticket link when there is one, with whether you posted the PR there), the final commit, how you proved the change, review findings and what you did with them, and each decision you made. Say plainly that the PR is still open and unmerged.

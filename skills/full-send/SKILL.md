@@ -26,4 +26,4 @@ It does not cover anything outside the repo: production, a deploy, a release, de
 
 ## Report
 
-The PR link, the merge commit you saw on the base branch, how you proved the change, review findings and what you did with them, and each decision you made on the user's behalf.
+The PR link (and the ClickUp ticket link when there is one, with whether you posted the PR there), the merge commit you saw on the base branch, how you proved the change, review findings and what you did with them, and each decision you made on the user's behalf.
