@@ -1,6 +1,6 @@
 ---
 name: why
-description: "Use for 'why does X work this way', 'why we picked Y', design rationale, regressions, postmortems, or data-backed thresholds. Discovers available MCPs and queries each evidence category (source control, issue tracker, long-form docs, real-time chat, infrastructure observability, error tracking, product analytics warehouse) in parallel, then returns a cited read on decisions and tradeoffs. Use how for runtime behavior."
+description: Investigate why code works the way it does (rationale, tradeoffs, regressions, postmortems, thresholds) by querying available MCPs in parallel with citations. Use `how` for runtime behavior.
 disable-model-invocation: true
 triggers:
   - user
@@ -8,149 +8,51 @@ triggers:
 
 # Why
 
-Investigate the motivation and intent behind code.
+Investigate the motivation and forces behind code (companion to `how`). Operate as a careful, precise investigator: separate verified facts from inferences per `references/epistemics.md`.
 
-Companion to the `how` skill. `how` answers what the code does and how it works. `why` answers what forces led to its shape.
+Spawn read-only subagents with full tool access (git, `gh`, MCPs; parent model unless specified). Neither investigators nor synthesizer ever edit files.
 
-Spawn subagents with the harness's own subagent tool: the Agent tool in Claude Code, a spawned subagent in Codex. Use the parent's model unless the user names another one. Investigators and the synthesizer need tool access (git, `gh`, any MCP), but they never edit files.
+## 1. Understand target & question
 
-## Operating Posture
+Identify target (code/pattern/feature/decision) and question (rationale, tradeoff, edge case, external constraint, dead code, history). If vague, infer from context, state interpretation briefly, and proceed.
 
-Operate as a **careful, cautious, and precise investigator**. Be honest about what you know vs what you're inferring. Read `references/epistemics.md` for the full confidence framework and phrasing guide. The synthesizer must follow it.
+## 2. Build code anchor (inline)
 
-## Step 1. Understand the Target and the Question
-
-Parse what the user is asking. The **target** is usually a chunk of code, a pattern, a feature, or a named design decision. The **question** is usually a design rationale, a tradeoff, a motivating edge case, an external constraint, dead code, or a broad history sweep.
-
-If the target is vague ("why do we do it this way?" with no clear referent), make your best guess from conversation context (open files, recent edits, cursor location, what was just discussed). State your interpretation briefly so the user can redirect if you're off, then proceed.
-
-## Step 2. Establish the Code Anchor
-
-Before spawning investigators, anchor the investigation in concrete code. You need:
-
-- The relevant file path(s) and line range(s)
-- The key symbols (function names, class names, constants)
-- An initial commit list. The last few commits touching the target.
-- PR numbers from merge commits (pattern `(#1234)` in the subject line)
-
-Build this inline.
-
+Gather paths, line ranges, key symbols, recent commits, PR numbers (`(#1234)`), and linked ticket IDs:
 ```bash
-# Blame target lines for last-touch commits
 git blame -L <start>,<end> <file>
-
-# Full file history, with patches, through renames
 git log --follow -p -- <file>
-
-# Last N commits touching the file, PR numbers visible
 git log --oneline -20 -- <file>
-
-# Extract PR numbers from a commit message
 git log -1 --format=%B <commit>
-```
-
-Pull PR bodies and discussion via `gh` for any substantive commits:
-
-```bash
 gh pr view <number> --json title,body,author,createdAt,mergedAt,labels,closingIssuesReferences,comments,reviews
 ```
+Pass this seed context to all investigators.
 
-Capture this as seed context (file paths, symbols, commits, PR numbers, linked ticket IDs). Pass it to the investigators.
+## 3. Spawn parallel investigators
 
-## Step 3. Spawn Parallel Investigators (default posture)
+List available MCPs from your tool list (or `claude mcp list` / `codex mcp list`). Map each to one evidence category (pick primary if overlapping; note missing categories as gaps in one line instead of searching for them):
+1. **Source control** (git + `gh`; always spawn) — review/implementation-time rationale.
+2. **Issue tracker** (Linear, Jira, GitHub Issues, Plane, Shortcut) — product/business forcing functions.
+3. **Long-form docs** (Notion, Confluence, Google Docs, Coda) — pre-code design rationale.
+4. **Team chat** (Slack, Discord, Teams, Mattermost) — real-time deliberation never written to docs.
+5. **Infra observability** (Datadog, New Relic, Honeycomb, Grafana, Splunk) — runtime/infra signals (timeouts, retries, rate limits).
+6. **Error tracking** (Sentry, Rollbar, Bugsnag, Airbrake) — exceptions motivating defensive code.
+7. **Analytics warehouse** (Databricks, Snowflake, BigQuery, ClickHouse, dbt, Redshift) — experiments, flags, migrations, data-backed thresholds.
 
-**Default to the full parallel investigation.**
+Launch one read-only subagent per available category in a single message (one MCP per agent). Give each:
+1. `references/investigator-prompt.md`
+2. Matching `references/sources/<source>.md` adapted via `references/source-playbook.md`
+3. `references/sources/incident-postmortem.md` if target code is defensive (null guards, retries, timeouts, rate limits, flags, OOM/egress guards)
+4. Code anchor from Step 2 + user's question
 
-### Discovery
+**Skipping**: only with explicit written justification in "Sources Consulted": (a) no MCP available (flag as gap), or (b) provably irrelevant (e.g., error tracking for a build-only script). Rare inline shortcut: only for a trivial single-commit target where the PR body is complete and all other categories are provably redundant (state this explicitly).
 
-Before spawning investigators, list the MCP servers available in this session from your tool list (or `claude mcp list` / `codex mcp list`). On this machine expect git and `gh` and little else. Record each missing category as a gap in one line instead of searching for it.
+Watch for **recency bias**: trace back past the latest commit.
 
-Map each available MCP to one evidence category:
+## 4. Synthesize
 
-1. Source control history
-2. Issue / ticket tracker
-3. Long-form documents
-4. Real-time team chat
-5. Infrastructure observability
-6. Error / exception tracking
-7. Product analytics warehouse
+Spawn one read-only subagent (with tool/MCP access to spot-verify citations) given: all investigator findings (including nulls and skips), code anchor, user question, `references/epistemics.md`, and `references/synthesizer-prompt.md`.
 
-Source control is always available through git and `gh`. For the other six, classify using the MCP name, server instructions, tool names, and resource descriptors. If an MCP could fit more than one category, choose the one matching its primary evidence. Record ambiguous cases in the coverage map.
+## 5. Present
 
-Aim for a complete **coverage map**, not a minimal one. Document the null, don't skip the search.
-
-Launch all matching investigators in a single message so they run concurrently. Don't ask one agent to cover multiple MCPs.
-
-Subagent config (each):
-- A general-purpose subagent with full tool access, so MCP-backed investigators keep their MCPs. Investigators still never write anything.
-
-Each investigator gets:
-1. The base prompt from `references/investigator-prompt.md`
-2. The category playbook `references/sources/<source>.md` for the selected MCP, adapted from the examples in `references/source-playbook.md`
-3. The cross-cutting `references/sources/incident-postmortem.md` **if the target code looks defensive** (null checks, retry logic, timeout handling, rate limiting, feature flags, egress guards, OOM handlers)
-4. The code anchor from Step 2 (file paths, symbols, commit hashes, PR numbers, ticket IDs)
-5. The user's original question
-
-### Investigator roster. One per available evidence category
-
-Spawn one investigator per category that has a matching MCP. Each owns exactly one tool or MCP.
-
-Each entry names the category and the kind of "why" it uniquely surfaces. Use it to know what to expect back, how to name a gap when a category returns empty, and (only in the rare provably-irrelevant case) to justify a skip.
-
-1. **Source control investigator**. Git history, `gh` for PRs, code comments, tests. Always spawn. The only guaranteed source. Best at surfacing *implementation-time rationale captured during review*.
-
-2. **Issue / ticket tracker investigator** (e.g. Linear, Jira, GitHub Issues, Plane, Shortcut MCP). Best at surfacing *the product or business forcing function*. Strongest when the why is external to engineering.
-
-3. **Long-form documents investigator** (e.g. Notion, Confluence, Google Docs, Coda MCP). Best at surfacing *long-form design rationale*. Where the why is written out before it becomes code.
-
-4. **Real-time team chat investigator** (e.g. Slack, Discord, Microsoft Teams, Mattermost MCP). Best at surfacing *real-time deliberation that never reached a doc*. Especially important when the source control, ticket, and doc paper trail is thin.
-
-5. **Infrastructure observability investigator** (e.g. Datadog, New Relic, Honeycomb, Grafana, Splunk MCP). Infra/runtime view. Best at surfacing *infrastructure and runtime reality that motivated the code*. Strongest when the target reacts to an infra signal (timeouts, retries, rate limits, circuit breakers).
-
-6. **Error / exception tracking investigator** (e.g. Sentry, Rollbar, Bugsnag, Airbrake MCP). Best at surfacing *the specific exceptions and error trajectories that motivated defensive or corrective code*. Strongest for catch blocks, null guards, type checks, retries, and other defenses.
-
-7. **Product analytics warehouse investigator** (e.g. Databricks, Snowflake, BigQuery, ClickHouse, dbt, Redshift MCP). Product/data view. Best at surfacing *product and data reality that shaped the code*. Strongest for flag-gated code, experiment-driven ships, data migrations, and "where did this number come from" questions.
-
-### When to skip an investigator
-
-Only skip with an **explicit, written justification** that goes in the final "Sources Consulted" section. Two valid reasons:
-
-- **No MCP is available for that category** in this environment. Flag this as a gap, not a choice. Example: "Real-time team chat skipped. No matching MCP available, so the conversational record was not searchable."
-- **The source is provably irrelevant**, not just "probably irrelevant." A high bar. Example: "Error / exception tracking skipped. Target is a build-time script with no runtime code path."
-
-If your scope assessment suggests a single-commit trivial target where the PR description already contains the complete answer, you may answer inline **only after** confirming all seven available category searches would be redundant. Say so explicitly. This should be rare.
-
-## Step 4. Synthesize
-
-Spawn one synthesizer subagent:
-
-- A general-purpose subagent with full tool access. Its quality check spot-verifies citations, which can need MCP access. It never edits files.
-
-The synthesizer gets:
-1. The investigator findings, including any null results and any categories skipped with justification
-2. The code anchor from Step 2 (file paths, symbols, commit hashes, PR numbers, ticket IDs)
-3. The user's original question
-4. The epistemics framework from `references/epistemics.md`
-5. The synthesizer prompt template from `references/synthesizer-prompt.md`
-
-## Step 5. Present
-
-Take the synthesizer's output and present it to the user. You may lightly edit for clarity or add context from the conversation, but **do not rewrite the confidence language**.
-
-## Output Format
-
-The output structure is the one in `references/synthesizer-prompt.md`: The Question, The Code in Question, What We Found, What We Can Reasonably Infer, Competing Hypotheses, What We Don't Know, Sources Consulted, Confidence Summary. Adapt as needed, but keep the confidence separation intact, and keep Sources Consulted as one line per investigator, including the ones that returned nothing or were skipped, with the reason.
-
-After the Sources Consulted block, if the user's `why` question is a precursor to actually changing this code, convert the lineage findings into a Preserve / Change / Avoid / Risk constraint set suitable for planning the change.
-
-## Common Failure Modes to Avoid
-
-- **Recency bias**. Assuming the most recent commit is authoritative. The current shape is often the accretion of many earlier decisions. Trace back.
-
-## Reference Files
-
-- `references/epistemics.md`. Confidence tiers and phrasing guide. The synthesizer must follow it.
-- `references/investigator-prompt.md`. Base prompt template for investigator subagents.
-- `references/source-playbook.md`. Index pointing at the category playbooks below.
-- `references/sources/*.md`. One self-contained example playbook per category, plus cross-cutting `incident-postmortem.md`. Give an investigator the single file that matches its category and adapt it to the available MCP.
-- `references/synthesizer-prompt.md`. Prompt template for the synthesizer subagent, including the output format.
+Present synthesizer output without rewriting its confidence language. Keep sections from `references/synthesizer-prompt.md` intact (including 1-line-per-category `Sources Consulted`). If the user plans to change this code, append a `Preserve / Change / Avoid / Risk` constraint list.
