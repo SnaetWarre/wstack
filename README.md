@@ -13,6 +13,7 @@ Token-lean agent skills for Claude Code, Codex, and Devin. Uses [T3 Code](https:
 | Shipping | `takeover` | "take over" | Finishes someone else's PR, branch, or thread while preserving credit. |
 | Shipping | `modernize` | "modernize" | Rebases a stale PR and judges whether it should still exist. |
 | Shipping | `leaving-pr-comments` | (auto) | Attributes and formats GitHub comments posted by an agent. |
+| Shipping | `irl-test` | `/irl-test <PR> <device>` | Tests a PR on a real device, fixes what it finds, labels it, and stops at a green PR. |
 | Shipping | `bug-hunt` | `/bug-hunt [count] [focus]` | Hunts, proves, and fixes real bugs in separate PRs. |
 | Writing | `deletion-principles` | (auto) | Biases every change toward deletion and minimal diffs. |
 | Writing | `diagnosing-bugs` | "diagnose", "debug this" | Reproduction-first debugging loop for hard bugs and perf regressions. |
@@ -27,7 +28,7 @@ Token-lean agent skills for Claude Code, Codex, and Devin. Uses [T3 Code](https:
 | Prose | `humanizer` | `/humanizer` | Rewrites AI-sounding prose into natural human writing. |
 | Prose | `bro` | `/bro` | Restates the last answer in plain words. |
 
-`(auto)` loads automatically when relevant; `/name` runs when invoked. Dependencies: `full-send`/`bug-hunt`/`modernize`/`takeover` -> `ship-pr` -> `independent-review`; `full-stop` -> `full-send`; `takeover`/`modernize` -> `leaving-pr-comments`; `teach` -> `how` + `why`.
+`(auto)` loads automatically when relevant; `/name` runs when invoked. Dependencies: `full-send`/`bug-hunt`/`modernize`/`takeover` -> `ship-pr` -> `independent-review`; `full-stop` -> `full-send`; `irl-test` -> `full-stop` + `leaving-pr-comments`; `takeover`/`modernize` -> `leaving-pr-comments`; `teach` -> `how` + `why`.
 
 ## Install
 
