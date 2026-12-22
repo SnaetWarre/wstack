@@ -33,7 +33,7 @@ Run `full-stop` on the PR: review, CI, conflicts, unwatch, no merge. If `full-st
 
 1. Put the device back to how you found it and release the lock.
 2. Only if the PR has `needs_IRL_test` and the checks ran in full on the final commit: `gh pr edit <n> --add-label IRL_test_DONE --remove-label needs_IRL_test`. A PR without `needs_IRL_test` gets no label. A blocked or partial test gets no label. The label says the test happened, not that it passed.
-3. Post one results comment (`leaving-pr-comments`): device, commit tested, pass/fail per check with evidence, fixes you pushed, findings left open. Upload the screenshots; don't commit them.
+3. Post one short results comment (`leaving-pr-comments`). Start with a heading that gives the verdict (Passed, Passed after N fixes, Failed or Blocked). Then list the device, the commit tested, one line per commit you pushed, and whether the device was restored. Next, a table with one row per check: ✅/❌ and a few words of evidence. Put open findings, review follow-ups and long details in a collapsed `<details>` block. Upload the screenshots; don't commit them.
 
 ## Report
 
