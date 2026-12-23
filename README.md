@@ -22,6 +22,7 @@ Token-lean agent skills for Claude Code, Codex, and Devin. Uses [T3 Code](https:
 | Understanding | `how` | `/how` | Explains how a subsystem works or where new code fits. |
 | Understanding | `why` | `/why` | Traces historical rationale across git, tickets, chat, docs, and telemetry with citations. |
 | Understanding | `teach` | `/teach` | Combines `how` and `why` into one plain explanation. |
+| Understanding | `swarm` | `/swarm <question>` | Investigates a question with parallel DeepSeek V4.1 Flash workers on separate angles, then one strong pass that checks their claims. |
 | Testing | `create-verification-skill` | `/create-verification-skill` | Builds a project-local user-POV verification skill and feature map. |
 | Testing | `maintain-verification-skill` | `/maintain-verification-skill` | Audits and fixes a project's verification skill in one PR. |
 | Prose | `unslop` | (auto), `/unslop` | Strips AI writing patterns from user-facing text. |
